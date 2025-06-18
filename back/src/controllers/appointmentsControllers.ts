@@ -1,74 +1,73 @@
 import { Request, Response } from "express";
 import {
-  getAllappointmentsService,
+  getAllAppointmentsService,
   getAppointmentByIdService,
   createAppointmentService,
-  cancelAppointmentService 
-} from "../services/appoinmentsService";
-import IAppointment from "../interfaces/IAppointment";
-
+  cancelAppointmentService,
+} from "../services/appointmentsService";
 
 // GET /appointments
-export const getAllAppointments = async (_req: Request, res: Response) => {
+export const getAllAppointments = async (_req: Request, res: Response): Promise<void> => {
   try {
-    const appointments : IAppointment [] = await getAllappointmentsService();
-    res.status(200).json({
-      data: appointments,
-    });
-    
+    const appointments = await getAllAppointmentsService();
+
+    if (!appointments || appointments.length === 0) {
+      res.status(404).json({ message: "No se encontraron turnos" });
+      return;
+    }
+
+    res.status(200).json({ data: appointments });
   } catch (error: unknown) {
     res.status(500).json({
-      message: error instanceof Error ? error.message : 'Unknown Error',
+      message: error instanceof Error ? error.message : "Error desconocido",
     });
   }
 };
 
 // GET /appointments/:id
-export const getAppointmentById = async (req: Request, res: Response) => {
-  try{
-    const {id} = req.params;
-    const appointment: IAppointment = await getAppointmentByIdService(Number(id));
-    res.status(200).json({
-      data: appointment,
-    });
-  }catch (error: unknown){
-    res.status(500).json({
-      message: error instanceof Error ? error.message : 'Unknown Error'
+export const getAppointmentById = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const id = Number(req.params.id);
+    if (isNaN(id)) {
+      res.status(400).json({ message: "ID inválido" });
+      return;
+    }
+
+    const appointment = await getAppointmentByIdService(id);
+    res.status(200).json({ data: appointment });
+  } catch (error: unknown) {
+    res.status(404).json({
+      message: error instanceof Error ? error.message : "Turno no encontrado",
     });
   }
 };
 
 // POST /appointments/schedule
-export const scheduleAppointment = async (req: Request, res: Response) => {
+export const scheduleAppointment = async (req: Request, res: Response): Promise<void> => {
   try {
-    const appointment: IAppointment = await createAppointmentService(req.body);
-    res.status(200).json ({
-      data: appointment,
-    });
-  
-  } catch (error:unknown) {
-    res.status(500).json({
-      message: error instanceof Error ? error.message : 'Unknown Error'
+    const appointment = await createAppointmentService(req.body);
+    res.status(201).json({ data: appointment });
+  } catch (error: unknown) {
+    res.status(400).json({
+      message: error instanceof Error ? error.message : "Error al agendar el turno",
     });
   }
 };
 
 // PUT /appointments/cancel/:id
-
-
-export const cancelAppointment = async (req: Request, res: Response) => {
+export const cancelAppointment = async (req: Request, res: Response): Promise<void> => {
   try {
-    const {id} = req.params;
-    const appointmentId: number = await cancelAppointmentService(Number(id));
-    res.status(200).json({
-      message: 'Turno cancelado con exito',
-      data:appointmentId,
-    });
-    
+    const id = Number(req.params.id);
+    if (isNaN(id)) {
+      res.status(400).json({ message: "ID inválido" });
+      return;
+    }
+
+    const cancelledId = await cancelAppointmentService(id);
+    res.status(200).json({ cancelledId });
   } catch (error: unknown) {
-    res.status(500).json({
-      message: error instanceof Error ? error.message : 'Unkown Error',
+    res.status(404).json({
+      message: error instanceof Error ? error.message : "No se pudo cancelar el turno",
     });
-    
   }
 };

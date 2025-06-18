@@ -1,22 +1,29 @@
-import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, PrimaryGeneratedColumn, ManyToOne } from "typeorm";
+import { User } from "./user"; // ✅ comilla cerrada
 
 export enum AppointmentStatus {
-  ACTIVE = 'active',
-  CANCELLED = 'cancelled',
+  ACTIVE = "active",
+  CANCELLED = "cancelled",
 }
 
-@Entity({ name: 'appointments' })  // corregí también el nombre de la tabla
+@Entity({ name: "appointments" })
 export class Appointment {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ type: 'date' })
-  date: string; // o Date si preferís manejarlo como objeto Date
+  @Column()
+  time: string;
+
+  @Column()
+  date: Date;
 
   @Column({
-    type: 'enum',
+    type: "enum",
     enum: AppointmentStatus,
-    default: AppointmentStatus.ACTIVE
+    default: AppointmentStatus.ACTIVE,
   })
   status: AppointmentStatus;
+
+  @ManyToOne(() => User, (user) => user.appointments)
+  user: User; // ✅ relación correcta
 }

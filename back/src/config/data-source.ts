@@ -12,8 +12,12 @@ export const AppDataSource = new DataSource({
   password: DB_PASSWORD || 'test',
   database: DB_NAME || 'test',
   synchronize: true,
+  dropSchema: false,
   logging: false,
   entities: [User, Credential, Appointment],
   subscribers: [],
   migrations: [],
 });
+export const userRepository = AppDataSource.getRepository(User);
+export const appointmentRepository = AppDataSource.getRepository(Appointment);
+export const credentialRepository = AppDataSource.getRepository(Credential);

@@ -2,10 +2,12 @@ import {
   Column,
   Entity,
   JoinColumn,
+  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
 } from "typeorm";
 import { Credential } from "./Credential";
+import { Appointment } from "./Appointment"; // importación que faltaba
 
 @Entity({ name: "users" })
 export class User {
@@ -27,4 +29,7 @@ export class User {
   @OneToOne(() => Credential)
   @JoinColumn()
   credential: Credential;
+
+  @OneToMany(() => Appointment, (appointment) => appointment.user)
+  appointments: Appointment[]; // ✅ ahora sí podés hacer user.appointments
 }

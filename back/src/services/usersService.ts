@@ -1,48 +1,30 @@
-import { IUser } from "../interfaces/IUsers";
+import { IUserCreateDTO, IUserResponseDTO } from "../dtos/IUserDTO";
 import { createCredential } from "./credentialsService";
-import { IUserResponseDTO, IUserCreateDTO } from "../dtos/IUserDTO";
+import { User } from "../entities/user";
+import { Credential } from "../entities/Credential";
+import { AppDataSource, userRepository } from "../config/data-source";
+import { EntityManager } from "typeorm";
 
-const usersDB: IUser[] = [
-  {
-    id: 1,
-    name: "Lucas Romano",
-    email: "lucas@gmail.com",
-    birthdate: new Date("1992-05-15"),
-    nDni: 12345678,
-    credentialsId: 1,
-  },
-  {
-    id: 2,
-    name: "Juan Perez",
-    email: "juanperez@gmail.com",
-    birthdate: new Date("1985-10-20"),
-    nDni: 87654321,
-    credentialsId: 2,
-  },
-  {
-    id: 3,
-    name: "Maria Lopez",
-    email: "marialopez@gmail.com",
-    birthdate: new Date("1990-03-05"),
-    nDni: 11223344,
-    credentialsId: 3,
-  },
-];
-
-let userId = 4;
-
+// Obtener todos los usuarios
 export const getAllUsersService = async (): Promise<IUserResponseDTO[]> => {
-  return usersDB.map((user) => ({
+  const users: User[] = await userRepository.find();
+  return users.map((user) => ({
     id: user.id,
     name: user.name,
     email: user.email,
     birthdate: user.birthdate,
     nDni: user.nDni,
+    appointments: user.appointments
   }));
 };
 
+// Obtener un usuario por ID (con sus turnos si querés)
 export const getUserByIdService = async (id: number): Promise<IUserResponseDTO> => {
-  const user = usersDB.find(u => u.id === id);
+  const user: User | null = await userRepository.findOne({
+    where: { id },
+    relations: {appointments: true}, // si querés traer los turnos también
+  });
+
   if (!user) throw new Error("User not found");
 
   return {
@@ -51,36 +33,39 @@ export const getUserByIdService = async (id: number): Promise<IUserResponseDTO> 
     email: user.email,
     birthdate: user.birthdate,
     nDni: user.nDni,
+    appointments: user.appointments,
+    // podrías incluir appointments si el DTO lo permite
   };
 };
 
-
-export const createUser = async (
+// Crear un nuevo usuario y sus credenciales en una transacción
+export const createUserService = async (
   userDTO: IUserCreateDTO
 ): Promise<IUserResponseDTO> => {
-  const newCredentialId = await createCredential(
-    userDTO.username,
-    userDTO.password
-  );
+  const result = await AppDataSource.transaction(async (entityManager: EntityManager) => {
+    // 1. Crear credencial (función externa, se asume que hace su propio save)
+    const newCredential: Credential = await createCredential(userDTO.username, userDTO.password);
 
-  const newUser: IUser = {
-    id: userId,
-    name: userDTO.name,
-    email: userDTO.email,
-    birthdate: userDTO.birthdate,
-    nDni: userDTO.nDni,
-    credentialsId: newCredentialId,
-  };
+    // 2. Crear el usuario con referencia a la credencial creada
+    const newUser: User = entityManager.create(User, {
+      name: userDTO.name,
+      email: userDTO.email,
+      birthdate: userDTO.birthdate,
+      nDni: userDTO.nDni,
+      credential: newCredential,
+    });
 
-  userId++;
-  usersDB.push(newUser);
+    // 3. Guardar el usuario en la DB
+    return await entityManager.save(User, newUser);
+  });
 
+  // 4. Devolver DTO de respuesta
   return {
-    id: newUser.id,
-    name: newUser.name,
-    email: newUser.email,
-    birthdate: newUser.birthdate,
-    nDni: newUser.nDni,
+    id: result.id,
+    name: result.name,
+    email: result.email,
+    birthdate: result.birthdate,
+    nDni: result.nDni,
+    appointments: result.appointments
   };
 };
-

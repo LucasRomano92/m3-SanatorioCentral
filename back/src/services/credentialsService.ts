@@ -1,42 +1,40 @@
-import ICredential from '../interfaces/ICredential';
+import bcrypt from "bcryptjs";
+import { Credential } from "../entities/Credential";
+import { credentialRepository } from "../repositories/credentialRepository";
 
-const credentialsDB: ICredential[] = [
-  { id: 1, username: 'usuario1', password: 'pass123' },
-  { id: 2, username: 'usuario2', password: 'pass456' },
-  { id: 3, username: 'usuario3', password: 'pass789' },
-];
-
-let credentialId = 4;
-
+// Crear una nueva credencial y devolver el objeto completo (para asociarlo a un User)
 export const createCredential = async (
   username: string,
   password: string
-): Promise<number> => {
-  const newCredential: ICredential = {
-    id: credentialId,
-    username,
-    password,
-  };
+): Promise<Credential> => {
+  const hashPassword = await bcrypt.hash(password, 10);
 
-  credentialId++;
-  credentialsDB.push(newCredential);
-  return newCredential.id;
+  const newCredential = credentialRepository.create({
+    username,
+    password: hashPassword,
+  });
+
+  return await credentialRepository.save(newCredential);
 };
+
+// Validar credencial al hacer login
 export const validateCredential = async (
   username: string,
   password: string
-): Promise<number> => {
-  const foundCredential = credentialsDB.find(
-    (credential) => credential.username === username
-  );
+): Promise<Credential> => {
+  const foundCredential: Credential | null = await credentialRepository.findOne({
+    where: { username },
+  });
 
   if (!foundCredential) {
-    throw new Error('no existe el usuario ingresado');
+    throw new Error("El usuario ingresado no existe");
   }
 
-  if (foundCredential.password !== password) {
-    throw new Error('la contraseña es incorrecta');
+  const isPasswordValid = await bcrypt.compare(password, foundCredential.password);
+
+  if (!isPasswordValid) {
+    throw new Error("La contraseña es incorrecta");
   }
 
-  return foundCredential.id;
+  return foundCredential;
 };

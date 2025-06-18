@@ -1,11 +1,11 @@
 import { Router } from "express";
-import { getAllUsers, getUserById, login, register } from "../controllers/usersControllers";
+import { getAllUsers, getUserById, register, login } from "../controllers/usersControllers";
 
 const usersRouter = Router();
 
+usersRouter.post("/register", register); // final: /user/register
+usersRouter.post("/login", login);       // final: /users/login
 usersRouter.get("/", getAllUsers);
 usersRouter.get("/:id", getUserById);
-usersRouter.post("/register", register);
-usersRouter.post("/login", login);
 
-export default usersRouter
+export default usersRouter;
