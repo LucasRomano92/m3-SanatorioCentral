@@ -1,0 +1,21 @@
+.homeContainer{
+    background: rgb(244, 215, 237);
+    min-height: calc(100vp-70px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+.homeContainer > h2 {
+    font-size: 45px;
+    margin-bottom: 10px;
+}
+.homeContainer > p {
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+
+.homeContainer > img {
+    width: 500px;
+}

@@ -1,0 +1,26 @@
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 70px;
+    padding: 0 40px;
+    background: rgba(199, 129, 141, 0.66);
+}
+.header >h2 {
+    font-size: 30px;
+   
+}
+.navLinks {
+    list-style: none;
+    display: flex;
+    gap: 20px;
+
+}
+
+.navLinks > li > a {
+    text-decoration: none;
+    color: black;
+}
+.navLinks > li > a:hover {
+    opacity: 0.7;   
+}
