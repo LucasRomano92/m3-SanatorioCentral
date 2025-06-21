@@ -1,3 +1,4 @@
+import React from "react";
 import styles from "./AppointmentCard.module.css";
 
 function AppointmentCard({ appointment }) {
@@ -20,8 +21,8 @@ function AppointmentCard({ appointment }) {
         </span>
         {status == "active" && <button className={styles.cancelButton}>Cancel</button>}
       </div>
-    </div>
+      </div>
   );
-}
+};
 
 export default AppointmentCard;

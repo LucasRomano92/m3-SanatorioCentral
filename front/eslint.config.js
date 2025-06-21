@@ -19,6 +19,7 @@ export default [
     rules: {
       ...js.configs.recommended.rules,
       ...react.configs.recommended.rules,
+      'react/prop-types': 'off'
     },
     settings: {
       react: {
