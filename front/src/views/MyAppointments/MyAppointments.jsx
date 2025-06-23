@@ -30,7 +30,7 @@ return (
 <main className={styles.myAppointmentsContainer}>
   <h2>Appointments</h2>
   <div className={styles.appointmentList}>
-    {!appointments.length ? (
+    {loading ? (
       <h3>Cargando...</h3>
     ) : error ? (
       <h3>{error}</h3>
