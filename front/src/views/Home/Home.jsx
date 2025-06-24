@@ -1,22 +1,15 @@
-import Navbar from "../../components/Navbar/Navbar"
-import styles from "./Home.module.css"
-import homeImage from '../../assets/img/consultorio-medico.jpg'
-function Home () {
-    return (
-        <>
-        <Navbar />
-        <main className={styles.homeContainer}>
-        <h2 >MEEEEMEEE DEJA JODEME ESTA E MI PAGINITA</h2>
-        <p>
-               loren ipsu
-        </p>
-<img src={homeImage} alt="imagen consultorio" />
+import React from 'react';
+import styles from './Home.module.css';
+import doctorImage from '../../assets/img/consultorio-medico.jpg'; // usá tu imagen real
 
-
-        </main>
-
-        </>
-    );
+function Home() {
+  return (
+    <main className={styles.container}>
+      <h1 className={styles.title}>Bienvenido a Sanatorio Central</h1>
+      <p className={styles.subtitle}>Solicitá turnos de forma rápida y segura</p>
+      <img src={doctorImage} alt="Recepción médica" className={styles.image} />
+    </main>
+  );
 }
 
 export default Home;

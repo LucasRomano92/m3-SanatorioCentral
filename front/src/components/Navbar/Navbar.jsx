@@ -1,20 +1,33 @@
-import React from "react";
-import styles from "./Navbar.module.css"
+import React from 'react';
+import { Link } from 'react-router-dom';
+import styles from './Navbar.module.css'; // opcional si usás estilos
+
 function Navbar() {
-    return (
-   
-    <header className={styles.header}>
-    <h2 className={styles.header}>Navbar</h2>
-    <nav>
-        <ul className={styles.navLinks}>
-            <li><a href="">Home</a></li>
-            <li><a href="">Turnos</a></li>
-            <li><a href="">Register</a></li>
-            <li><a href="">Login</a></li>
-        
-        </ul> 
+  return (
+    <nav className={styles.navbar}>
+      <ul className={styles.navList}>
+        <li>
+          <Link to="/" className={styles.link}>Inicio</Link>
+        </li>
+        <li>
+          <Link to="/login" className={styles.link}>Login</Link>
+        </li>
+        <li>
+          <Link to="/register" className={styles.link}>Registro</Link>
+        </li>
+         <li>
+          <Link to="/about" className={styles.link}>About</Link>
+        </li>
+         <li>
+          <Link to="/contact" className={styles.link}>Contact</Link>
+        </li>
+        <li>
+         <Link to="/myappointments" className={styles.link}>Mis Turnos</Link>
+         </li>
+
+      </ul>
     </nav>
-   </header>
-    )
+  );
 }
+
 export default Navbar;
