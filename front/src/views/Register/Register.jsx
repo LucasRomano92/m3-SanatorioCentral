@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
+import axios from 'axios';
 import styles from './Register.module.css';
+import validateRegister from '../../helpers/validateRegister.js'; // ⚠️ Acordate de ajustar el path real
 
 function Register() {
   const [formData, setFormData] = useState({
@@ -11,55 +13,49 @@ function Register() {
     password: '',
   });
 
+  const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    const updatedForm = { ...formData, [name]: value };
+    setFormData(updatedForm);
+    setErrors(validateRegister(updatedForm));
   };
 
-  const isFormValid = () => {
-    return (
-      formData.name.trim() &&
-      formData.email.trim() &&
-      formData.birthdate.trim() &&
-      formData.nDni.trim() &&
-      formData.username.trim() &&
-      formData.password.trim()
-    );
-  };
+  const isFormValid = () => Object.keys(errors).length === 0;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!isFormValid()) return;
+    const validationErrors = validateRegister(formData);
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
 
     setLoading(true);
     setMessage('');
 
     try {
-      const response = await fetch('http://localhost:3000/user/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
+      await axios.post('http://localhost:3000/user/register', formData);
 
-      if (response.ok) {
-        setMessage('🎉 Registro exitoso. Ya podés iniciar sesión.');
-        setFormData({
-          name: '',
-          email: '',
-          birthdate: '',
-          nDni: '',
-          username: '',
-          password: '',
-        });
+      setMessage('🎉 Registro exitoso. Ya podés iniciar sesión.');
+      setFormData({
+        name: '',
+        email: '',
+        birthdate: '',
+        nDni: '',
+        username: '',
+        password: '',
+      });
+      setErrors({});
+    } catch (error) {
+      if (error.response?.data?.message) {
+        setMessage(`⚠️ ${error.response.data.message}`);
       } else {
-        const data = await response.json();
-        setMessage(`⚠️ ${data.message || 'Registro fallido'}`);
+        setMessage('❌ Error de conexión con el servidor.');
       }
-    } catch {
-      setMessage('❌ Error de conexión con el servidor.');
     }
 
     setLoading(false);
@@ -68,7 +64,7 @@ function Register() {
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
       <h2 className={styles.title}>Register</h2>
-      <p>Signup now and get full access to our app.</p>
+      <p>Registrate para tener acceso a nuestra app.</p>
 
       <input
         className={styles.input}
@@ -78,6 +74,7 @@ function Register() {
         value={formData.name}
         onChange={handleChange}
       />
+      {errors.name && <p className={styles.error}>{errors.name}</p>}
 
       <input
         className={styles.input}
@@ -87,6 +84,7 @@ function Register() {
         value={formData.username}
         onChange={handleChange}
       />
+      {errors.username && <p className={styles.error}>{errors.username}</p>}
 
       <input
         className={styles.input}
@@ -96,6 +94,7 @@ function Register() {
         value={formData.email}
         onChange={handleChange}
       />
+      {errors.email && <p className={styles.error}>{errors.email}</p>}
 
       <input
         className={styles.input}
@@ -105,6 +104,7 @@ function Register() {
         value={formData.birthdate}
         onChange={handleChange}
       />
+      {errors.birthdate && <p className={styles.error}>{errors.birthdate}</p>}
 
       <input
         className={styles.input}
@@ -114,6 +114,7 @@ function Register() {
         value={formData.nDni}
         onChange={handleChange}
       />
+      {errors.nDni && <p className={styles.error}>{errors.nDni}</p>}
 
       <input
         className={styles.input}
@@ -123,6 +124,7 @@ function Register() {
         value={formData.password}
         onChange={handleChange}
       />
+      {errors.password && <p className={styles.error}>{errors.password}</p>}
 
       <button
         className={styles.submit}
@@ -133,8 +135,6 @@ function Register() {
       </button>
 
       {message && <p>{message}</p>}
-
-      
     </form>
   );
 }

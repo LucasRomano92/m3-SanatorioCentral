@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
+import axios from 'axios';
 import styles from './Login.module.css';
+import validateLogin from '../../helpers/validateLogin.js'; // ⚠️ Ajustá la ruta
 
 function Login() {
   const [formData, setFormData] = useState({
@@ -7,46 +9,41 @@ function Login() {
     password: '',
   });
 
+  const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value,
-    }));
+    const updatedForm = { ...formData, [name]: value };
+    setFormData(updatedForm);
+    setErrors(validateLogin(updatedForm));
   };
 
-  const isFormValid = () => {
-    return formData.username.trim() && formData.password.trim();
-  };
+  const isFormValid = () => Object.keys(errors).length === 0;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!isFormValid()) return;
+    const validationErrors = validateLogin(formData);
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
 
     setLoading(true);
     setMessage('');
 
     try {
-      const response = await fetch('http://localhost:3001/users/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
+      const response = await axios.post('http://localhost:3000/users/login', formData);
 
-      const data = await response.json();
-
-      if (response.ok) {
-        setMessage('✅ Login exitoso');
-        localStorage.setItem('user', JSON.stringify(data));
-      } else {
-        setMessage(`⚠️ ${data.message || 'Credenciales incorrectas'}`);
-      }
+      setMessage('✅ Login exitoso');
+      localStorage.setItem('user', JSON.stringify(response.data));
     } catch (error) {
-      console.error(error);
-      setMessage('❌ Error de conexión con el servidor');
+      if (error.response?.data?.message) {
+        setMessage(`⚠️ ${error.response.data.message}`);
+      } else {
+        setMessage('❌ Error de conexión con el servidor');
+      }
     }
 
     setLoading(false);
@@ -64,6 +61,7 @@ function Login() {
           value={formData.username}
           onChange={handleChange}
         />
+        {errors.username && <p className={styles.error}>{errors.username}</p>}
       </div>
 
       <div className={styles["input-span"]}>
@@ -76,15 +74,18 @@ function Login() {
           value={formData.password}
           onChange={handleChange}
         />
+        {errors.password && <p className={styles.error}>{errors.password}</p>}
       </div>
 
-      <button className={styles.submit} type="submit" disabled={!isFormValid() || loading}>
+      <button
+        className={styles.submit}
+        type="submit"
+        disabled={!isFormValid() || loading}
+      >
         {loading ? 'Ingresando...' : 'Log in'}
       </button>
 
       {message && <p>{message}</p>}
-
-      
     </form>
   );
 }
