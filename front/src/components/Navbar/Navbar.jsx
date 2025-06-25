@@ -1,8 +1,19 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import styles from './Navbar.module.css'; // opcional si usás estilos
+import { Link, useNavigate } from 'react-router-dom';
+import styles from './Navbar.module.css';
+import { useUser } from '../../context/UserContext';
 
 function Navbar() {
+  const { user, setUser } = useUser();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+  localStorage.removeItem('user');
+  setUser(null);
+  navigate('/');
+};
+
+
   return (
     <nav className={styles.navbar}>
       <ul className={styles.navList}>
@@ -15,16 +26,25 @@ function Navbar() {
         <li>
           <Link to="/register" className={styles.link}>Registro</Link>
         </li>
-         <li>
+        <li>
           <Link to="/about" className={styles.link}>About</Link>
         </li>
-         <li>
+        <li>
           <Link to="/contact" className={styles.link}>Contact</Link>
         </li>
-        <li>
-         <Link to="/myappointments" className={styles.link}>Mis Turnos</Link>
-         </li>
 
+        {user && (
+          <>
+            <li>
+              <Link to="/myappointments" className={styles.link}>Mis Turnos</Link>
+            </li>
+            <li>
+              <button onClick={handleLogout} className={styles.link} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+                Logout
+              </button>
+            </li>
+          </>
+        )}
       </ul>
     </nav>
   );
