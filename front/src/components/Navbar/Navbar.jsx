@@ -8,38 +8,36 @@ function Navbar() {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-  localStorage.removeItem('user');
-  setUser(null);
-  navigate('/');
-};
-
+    localStorage.removeItem('user');
+    setUser(null);
+    setTimeout(() => {
+      navigate('/'); // 🔁 Asegura redirección después del cambio de estado
+    }, 0);
+  };
 
   return (
     <nav className={styles.navbar}>
       <ul className={styles.navList}>
-        <li>
-          <Link to="/" className={styles.link}>Inicio</Link>
-        </li>
-        <li>
-          <Link to="/login" className={styles.link}>Login</Link>
-        </li>
-        <li>
-          <Link to="/register" className={styles.link}>Registro</Link>
-        </li>
-        <li>
-          <Link to="/about" className={styles.link}>About</Link>
-        </li>
-        <li>
-          <Link to="/contact" className={styles.link}>Contact</Link>
-        </li>
+        <li><Link to="/" className={styles.link}>Inicio</Link></li>
+
+        {!user && (
+          <>
+            <li><Link to="/login" className={styles.link}>Login</Link></li>
+            <li><Link to="/register" className={styles.link}>Registro</Link></li>
+          </>
+        )}
+
+        <li><Link to="/about" className={styles.link}>About</Link></li>
+        <li><Link to="/contact" className={styles.link}>Contact</Link></li>
 
         {user && (
           <>
+            <li><Link to="/myappointments" className={styles.link}>Mis Turnos</Link></li>
             <li>
-              <Link to="/myappointments" className={styles.link}>Mis Turnos</Link>
-            </li>
-            <li>
-              <button onClick={handleLogout} className={styles.link} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+              <button
+                onClick={handleLogout}
+                className={styles.navLink}   style={{ background: 'none', border: 'none', cursor: 'pointer' }}
+              >
                 Logout
               </button>
             </li>

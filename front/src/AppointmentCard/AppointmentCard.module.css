@@ -1,45 +1,45 @@
-.appointmentCardContainer {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  border: 2px solid rgb(134, 134, 248);
-  padding: 10px;
-  border-radius: 5px;
-  align-items: center;
+.card {
+  background-color: #ffffff;
+  border: 1px solid #e0ecf3;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin: 1rem;
+  box-shadow: 0 2px 8px rgba(0, 80, 120, 0.1);
+  width: 250px;
+  font-family: 'Segoe UI', sans-serif;
 }
 
-.statusContainer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
+.card p {
+  margin: 0.3rem 0;
+  font-size: 1rem;
 }
 
-.active {
-  background: rgb(106, 239, 102);
-  width: fit-content;
-  padding: 5px 15px;
-  border-radius: 20px;
+.card strong {
+  color: #004c77;
 }
 
-.cancelled {
-  background: rgb(247, 10, 85);
-  width: fit-content;
-  padding: 5px 15px;
-  border-radius: 20px;
+.statusActive {
+  color: #2a7a3b;
+  font-weight: 600;
+}
+
+.statusCancelled {
+  color: #b02a2a;
+  font-weight: 600;
 }
 
 .cancelButton {
-  background: pink;
-  border: 0;
-  border-radius: 5px;
-  padding: 10px 15px;
-  margin-top: 5px;
-  opacity: 1;
+  margin-top: 1rem;
+  background-color: #e0ecf3;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-weight: 600;
   cursor: pointer;
-  transition: opacity 0.3s;
+  color: #004c77;
+  transition: background-color 0.2s;
 }
 
 .cancelButton:hover {
-  opacity: 0.7;
+  background-color: #c3d8e9;
 }

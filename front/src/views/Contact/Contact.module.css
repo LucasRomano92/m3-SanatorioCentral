@@ -1,0 +1,34 @@
+.contactContainer {
+  padding: 3rem 2rem;
+  max-width: 800px;
+  margin: 0 auto;
+  background-color: #f4fbff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 80, 120, 0.1);
+}
+
+.title {
+  font-size: 2rem;
+  color: #004c77;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.paragraph {
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: #333;
+  margin-bottom: 1.2rem;
+  text-align: justify;
+}
+
+.list {
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: 1.5rem;
+}
+
+.list li {
+  margin-bottom: 0.7rem;
+  font-size: 1.05rem;
+}

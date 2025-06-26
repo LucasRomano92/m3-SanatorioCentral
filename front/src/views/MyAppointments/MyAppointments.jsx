@@ -109,8 +109,7 @@ function MyAppointments() {
 
   return (
     <main className={styles.myAppointmentsContainer}>
-      <h2>Appointments</h2>
-      <AppointmentForm onSubmit={handleAppointmentSubmit} />
+      <h2>Mis Turnos</h2>   <AppointmentForm onSubmit={handleAppointmentSubmit} />
       <div className={styles.appointmentList}>
         {loading ? (
           <h3>Cargando...</h3>

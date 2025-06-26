@@ -1,0 +1,36 @@
+.container {
+  padding: 4rem 2rem;
+  max-width: 600px;
+  margin: 0 auto;
+  text-align: center;
+  background-color: #f4fbff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 80, 120, 0.1);
+}
+
+.title {
+  font-size: 2.5rem;
+  color: #004c77;
+  margin-bottom: 1rem;
+}
+
+.message {
+  font-size: 1.2rem;
+  color: #555;
+  margin-bottom: 2rem;
+}
+
+.link {
+  font-size: 1rem;
+  color: white;
+  background-color: #0077b6;
+  padding: 0.7rem 1.5rem;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.link:hover {
+  background-color: #005f94;
+}
